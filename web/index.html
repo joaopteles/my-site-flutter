@@ -66,6 +66,21 @@
     <h1>João Pedro<br>Teles.</h1>
     <p>Mobile Engineering Lead · Flutter &amp; Dart</p>
   </div>
+  <script>
+    // Sem service worker: desregistra o antigo (que servia versão velha
+    // do site mesmo com Ctrl+F5) e limpa os caches, para todo mundo
+    // receber sempre a versão atual publicada.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        rs.forEach(function (r) { r.unregister(); });
+      });
+    }
+    if (window.caches) {
+      caches.keys().then(function (keys) {
+        keys.forEach(function (k) { caches.delete(k); });
+      });
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
   <script>
     // Remove o placeholder assim que o Flutter renderiza o 1º frame.
