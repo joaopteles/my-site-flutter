@@ -1,0 +1,120 @@
+name: Deploy Pages + Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Os ícones PNG não vão no repositório (push só de texto);
+      # este comando regenera os arquivos binários que faltam
+      # sem sobrescrever o código existente.
+      - name: Regenerar arquivos de plataforma
+        run: >-
+          flutter create --platforms=android,web
+          --project-name my_site_flutter
+          --org br.com.joaopedroteles .
+
+      - name: Dependências
+        run: flutter pub get
+
+      - name: Análise e testes
+        run: |
+          flutter analyze
+          flutter test
+
+      # O base-href precisa ser "/<nome-do-repositorio>/".
+      # github.event.repository.name resolve isso automaticamente,
+      # então funciona tanto em my-site-flutter quanto em my-site.
+      - name: Build web
+        run: >
+          flutter build web --release
+          --base-href "/${{ github.event.repository.name }}/"
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar artefato do Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Ícones PNG e gradle-wrapper.jar não vão no repositório
+      # (push só de texto); este comando regenera os arquivos
+      # binários que faltam sem sobrescrever o código existente.
+      - name: Regenerar arquivos de plataforma
+        run: >-
+          flutter create --platforms=android,web
+          --project-name my_site_flutter
+          --org br.com.joaopedroteles .
+
+      - name: Dependências
+        run: flutter pub get
+
+      - name: Análise e testes
+        run: |
+          flutter analyze
+          flutter test
+
+      # APK de debug: instalável direto, sem assinatura de release.
+      # Para publicar na Play Store, gere um keystore e troque por
+      # `flutter build appbundle --release` com signing configurado.
+      - name: Build APK (debug)
+        run: flutter build apk --debug
+
+      - name: Enviar APK como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-site-flutter-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
