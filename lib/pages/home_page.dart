@@ -10,6 +10,7 @@ import '../widgets/animated_background.dart';
 import '../widgets/animated_counter.dart';
 import '../widgets/hover_card.dart';
 import '../widgets/link_button.dart';
+import '../widgets/logo_mark.dart';
 import '../widgets/magnetic.dart';
 import '../widgets/marquee.dart';
 import '../widgets/phone_mockup.dart';
@@ -187,25 +188,7 @@ class _HomePageState extends State<HomePage> {
         },
         child: Row(
           children: <Widget>[
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                gradient: const LinearGradient(
-                  colors: <Color>[AppTheme.accent, AppTheme.accentSecondary],
-                ),
-              ),
-              alignment: Alignment.center,
-              child: const Text(
-                'JT',
-                style: TextStyle(
-                  color: Color(0xFF082F49),
-                  fontWeight: FontWeight.w900,
-                  fontSize: 14,
-                ),
-              ),
-            ),
+            const LogoMark(size: 36),
             const SizedBox(width: 12),
             const Flexible(
               child: Text(

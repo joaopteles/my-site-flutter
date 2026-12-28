@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/profile_data.dart';
 import '../theme/app_theme.dart';
+import 'logo_mark.dart';
 
 /// Elemento memorável do hero: um celular flutuando com um mini app
 /// Flutter dentro — perfil, stack e um "build" animado. Flutua suave
@@ -178,14 +179,9 @@ class _PhoneMockupState extends State<PhoneMockup>
   }
 
   Widget _avatar() {
-    return Container(
-      width: 64,
-      height: 64,
+    return DecoratedBox(
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          colors: <Color>[AppTheme.accent, AppTheme.accentSecondary],
-        ),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: AppTheme.accent.withValues(alpha: 0.45),
@@ -194,15 +190,7 @@ class _PhoneMockupState extends State<PhoneMockup>
           ),
         ],
       ),
-      alignment: Alignment.center,
-      child: const Text(
-        'JT',
-        style: TextStyle(
-          color: Color(0xFF082F49),
-          fontSize: 24,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
+      child: const LogoMark(size: 64),
     );
   }
 
