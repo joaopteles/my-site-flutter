@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../data/github_projects.dart';
 import '../data/profile_data.dart';
 import '../theme/app_theme.dart';
 import '../utils/open_link.dart';
@@ -35,6 +36,22 @@ class _HomePageState extends State<HomePage> {
   Offset _parallax = Offset.zero;
   bool _countersStarted = false;
   bool _menuOpen = false;
+
+  // Começa com os cards fixos (fallback) e troca pelos repositórios
+  // mais recentes do GitHub quando a API responde. Se falhar, os
+  // cards fixos ficam — a página nunca quebra por causa disso.
+  List<Project> _projects = ProfileData.projects;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchGitHubProjects().then((List<Project>? projects) {
+      if (!mounted || projects == null || projects.isEmpty) {
+        return;
+      }
+      setState(() => _projects = projects);
+    });
+  }
 
   @override
   void dispose() {
@@ -702,12 +719,12 @@ class _HomePageState extends State<HomePage> {
     final ThemeData theme = Theme.of(context);
     final bool wide = MediaQuery.sizeOf(context).width > 860;
     final List<Widget> cards = <Widget>[
-      for (int i = 0; i < ProfileData.projects.length; i++)
+      for (int i = 0; i < _projects.length; i++)
         ScrollReveal(
           controller: _scrollController,
-          delay: Duration(milliseconds: i * 120),
+          delay: Duration(milliseconds: (i % 3) * 120),
           child: HoverCard(
-            onTap: () => openLink(ProfileData.projects[i].url),
+            onTap: () => openLink(_projects[i].url),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -723,7 +740,7 @@ class _HomePageState extends State<HomePage> {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        ProfileData.projects[i].tag,
+                        _projects[i].tag,
                         style: const TextStyle(
                           color: Color(0xFFC7D2FE),
                           fontSize: 12,
@@ -732,6 +749,23 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     const Spacer(),
+                    if (_projects[i].stars > 0) ...<Widget>[
+                      const Icon(
+                        Icons.star_rounded,
+                        color: Color(0xFFFBBF24),
+                        size: 17,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${_projects[i].stars}',
+                        style: const TextStyle(
+                          color: AppTheme.textSecondary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                    ],
                     const Icon(
                       Icons.arrow_outward,
                       color: AppTheme.textSecondary,
@@ -741,12 +775,12 @@ class _HomePageState extends State<HomePage> {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  ProfileData.projects[i].title,
+                  _projects[i].title,
                   style: theme.textTheme.titleLarge,
                 ),
                 const SizedBox(height: 9),
                 Text(
-                  ProfileData.projects[i].description,
+                  _projects[i].description,
                   style: theme.textTheme.bodyMedium,
                 ),
               ],
@@ -755,28 +789,50 @@ class _HomePageState extends State<HomePage> {
         ),
     ];
 
+    // Desktop: fileiras de até 3 cards (sem stretch, para não quebrar
+    // o layout dentro do scroll). Mobile: coluna única.
+    final Widget grid;
+    if (wide) {
+      final List<Widget> rows = <Widget>[];
+      for (int start = 0; start < cards.length; start += 3) {
+        final int end = (start + 3).clamp(0, cards.length);
+        rows.add(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              for (int i = start; i < end; i++) ...<Widget>[
+                if (i > start) const SizedBox(width: 18),
+                Expanded(child: cards[i]),
+              ],
+              // Completa a fileira para os cards manterem a largura.
+              for (int i = end; i < start + 3; i++) ...<Widget>[
+                const SizedBox(width: 18),
+                const Expanded(child: SizedBox.shrink()),
+              ],
+            ],
+          ),
+        );
+        if (end < cards.length) {
+          rows.add(const SizedBox(height: 18));
+        }
+      }
+      grid = Column(children: rows);
+    } else {
+      grid = Column(
+        children: <Widget>[
+          for (int i = 0; i < cards.length; i++) ...<Widget>[
+            if (i > 0) const SizedBox(height: 16),
+            cards[i],
+          ],
+        ],
+      );
+    }
+
     return Section(
       key: _projectsKey,
       eyebrow: 'Projetos',
       title: 'O que estou construindo',
-      child: wide
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                for (int i = 0; i < cards.length; i++) ...<Widget>[
-                  if (i > 0) const SizedBox(width: 18),
-                  Expanded(child: cards[i]),
-                ],
-              ],
-            )
-          : Column(
-              children: <Widget>[
-                for (int i = 0; i < cards.length; i++) ...<Widget>[
-                  if (i > 0) const SizedBox(height: 16),
-                  cards[i],
-                ],
-              ],
-            ),
+      child: grid,
     );
   }
 

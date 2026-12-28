@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Buscar os repositórios na API pública do GitHub (seção Projetos). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="João Pedro Teles"
         android:name="${applicationName}"

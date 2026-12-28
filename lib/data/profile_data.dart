@@ -111,10 +111,14 @@ class Project {
     required this.description,
     required this.url,
     required this.tag,
+    this.stars = 0,
   });
 
   final String title;
   final String description;
   final String url;
   final String tag;
+
+  /// Estrelas no GitHub (0 nos cards fixos de fallback).
+  final int stars;
 }
