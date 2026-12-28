@@ -3,6 +3,17 @@
 Protótipo do site pessoal refeito em **Flutter**: o mesmo código roda
 na web (publicável no GitHub Pages) e gera o **app Android**.
 
+🌐 **Site publicado:** https://joaopteles.github.io/my-site-flutter/
+
+## 📱 Baixar o APK (Android)
+
+[![Baixar APK](https://img.shields.io/badge/⬇_Baixar_o_APK_mais_recente-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/joaopteles/my-site-flutter/releases/download/apk-latest/app-debug.apk)
+
+O APK é gerado automaticamente a cada publicação na `main` e fica na
+release [APK mais recente](https://github.com/joaopteles/my-site-flutter/releases/tag/apk-latest).
+É a versão debug: ao instalar, o Android pode pedir permissão para
+instalar de fontes desconhecidas.
+
 Tema escuro elegante, responsivo, com fundo aurora animado e parallax
 ao mouse, tipografia cinética com palavra rotativa, botões magnéticos,
 cards com tilt 3D + spotlight, reveals no scroll (blur/fade/slide),
