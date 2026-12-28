@@ -462,15 +462,20 @@ class _HomePageState extends State<HomePage> {
               }
             },
             child: wide
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Expanded(flex: 5, child: _stackCard(context)),
-                      const SizedBox(width: 18),
-                      Expanded(flex: 4, child: _countersCard(context)),
-                      const SizedBox(width: 18),
-                      Expanded(flex: 3, child: _focusCard(context)),
-                    ],
+                // IntrinsicHeight: dentro do SingleChildScrollView a altura
+                // é ilimitada; sem ele, o stretch do Row gera erro de
+                // layout (unbounded height) e as seções somem no desktop.
+                ? IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Expanded(flex: 5, child: _stackCard(context)),
+                        const SizedBox(width: 18),
+                        Expanded(flex: 4, child: _countersCard(context)),
+                        const SizedBox(width: 18),
+                        Expanded(flex: 3, child: _focusCard(context)),
+                      ],
+                    ),
                   )
                 : Column(
                     children: <Widget>[
