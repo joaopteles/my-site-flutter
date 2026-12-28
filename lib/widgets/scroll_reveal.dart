@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -26,6 +27,7 @@ class ScrollReveal extends StatefulWidget {
 class _ScrollRevealState extends State<ScrollReveal>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animation;
+  Timer? _pollTimer;
   bool _triggered = false;
 
   @override
@@ -37,6 +39,13 @@ class _ScrollRevealState extends State<ScrollReveal>
     );
     widget.controller.addListener(_check);
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    // Rede de segurança: se o salto de scroll (ex.: clique em "Sobre")
+    // passar direto pela seção sem disparar o listener a tempo, a
+    // checagem periódica garante que o conteúdo não fique invisível.
+    _pollTimer = Timer.periodic(
+      const Duration(milliseconds: 250),
+      (_) => _check(),
+    );
   }
 
   void _check() {
@@ -49,8 +58,9 @@ class _ScrollRevealState extends State<ScrollReveal>
     }
     final double top = renderObject.localToGlobal(Offset.zero).dy;
     final double viewportHeight = MediaQuery.sizeOf(context).height;
-    if (top < viewportHeight * 0.90) {
+    if (top < viewportHeight * 0.95) {
       _triggered = true;
+      _pollTimer?.cancel();
       widget.onVisible?.call();
       Future<void>.delayed(widget.delay, () {
         if (mounted) {
@@ -62,6 +72,7 @@ class _ScrollRevealState extends State<ScrollReveal>
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
     widget.controller.removeListener(_check);
     _animation.dispose();
     super.dispose();

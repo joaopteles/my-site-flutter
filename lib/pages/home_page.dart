@@ -42,13 +42,24 @@ class _HomePageState extends State<HomePage> {
 
   void _scrollTo(GlobalKey key) {
     final BuildContext? target = key.currentContext;
-    if (target != null) {
-      Scrollable.ensureVisible(
-        target,
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.easeInOutCubic,
-      );
+    if (target == null || !_scrollController.hasClients) {
+      return;
     }
+    final RenderObject? renderObject = target.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.hasSize) {
+      return;
+    }
+    // Offset manual (em vez de ensureVisible): desconta a altura da nav
+    // fixa para o título da seção não ficar escondido atrás dela e
+    // limita ao fim da página, sem rolar para área vazia.
+    final double targetTop = renderObject.localToGlobal(Offset.zero).dy;
+    final double destination = (_scrollController.offset + targetTop - 88)
+        .clamp(0.0, _scrollController.position.maxScrollExtent);
+    _scrollController.animateTo(
+      destination,
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeInOutCubic,
+    );
   }
 
   void _onHeroHover(PointerEvent event, Size size) {
@@ -67,6 +78,9 @@ class _HomePageState extends State<HomePage> {
         children: <Widget>[
           SingleChildScrollView(
             controller: _scrollController,
+            // Sem overscroll: a página termina no footer, sem rolar
+            // para uma área vazia além do conteúdo.
+            physics: const ClampingScrollPhysics(),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -198,8 +212,10 @@ class _HomePageState extends State<HomePage> {
               _navLink('Experiência', () => _scrollTo(_experienceKey)),
               _navLink('Projetos', () => _scrollTo(_projectsKey)),
               _navLink('Contato', () => _scrollTo(_contactKey)),
-            ] else
+            ] else ...<Widget>[
+              _navLink('Sobre', () => _scrollTo(_aboutKey)),
               _navLink('Contato', () => _scrollTo(_contactKey)),
+            ],
           ],
         ),
       ),
@@ -774,7 +790,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _footer(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 44),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
       child: Center(
         child: Text(
           '© ${DateTime.now().year} João Pedro Teles · Feito com Flutter '
