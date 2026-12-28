@@ -33,6 +33,7 @@ class _HomePageState extends State<HomePage> {
 
   Offset _parallax = Offset.zero;
   bool _countersStarted = false;
+  bool _menuOpen = false;
 
   @override
   void dispose() {
@@ -95,6 +96,17 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           _scrollProgress(),
+          if (_menuOpen && MediaQuery.sizeOf(context).width <= 920) ...<Widget>[
+            // Toque fora do painel fecha o menu mobile.
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => setState(() => _menuOpen = false),
+                child: const ColoredBox(color: Colors.transparent),
+              ),
+            ),
+            _mobileMenu(context),
+          ],
           _navBar(context),
         ],
       ),
@@ -212,10 +224,15 @@ class _HomePageState extends State<HomePage> {
               _navLink('Experiência', () => _scrollTo(_experienceKey)),
               _navLink('Projetos', () => _scrollTo(_projectsKey)),
               _navLink('Contato', () => _scrollTo(_contactKey)),
-            ] else ...<Widget>[
-              _navLink('Sobre', () => _scrollTo(_aboutKey)),
-              _navLink('Contato', () => _scrollTo(_contactKey)),
-            ],
+            ] else
+              IconButton(
+                tooltip: _menuOpen ? 'Fechar menu' : 'Abrir menu',
+                onPressed: () => setState(() => _menuOpen = !_menuOpen),
+                icon: Icon(
+                  _menuOpen ? Icons.close : Icons.menu,
+                  color: Colors.white,
+                ),
+              ),
           ],
         ),
       ),
@@ -227,6 +244,59 @@ class _HomePageState extends State<HomePage> {
       onPressed: onTap,
       style: TextButton.styleFrom(foregroundColor: AppTheme.textSecondary),
       child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+    );
+  }
+
+  /// Painel do menu hambúrguer (mobile), sob a nav, no mesmo visual glass.
+  Widget _mobileMenu(BuildContext context) {
+    return Positioned(
+      top: 84,
+      left: 16,
+      right: 16,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0B0F14).withValues(alpha: 0.82),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.14),
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _mobileMenuItem('Sobre', _aboutKey),
+                _mobileMenuItem('Experiência', _experienceKey),
+                _mobileMenuItem('Projetos', _projectsKey),
+                _mobileMenuItem('Contato', _contactKey),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _mobileMenuItem(String label, GlobalKey key) {
+    return TextButton(
+      onPressed: () {
+        setState(() => _menuOpen = false);
+        _scrollTo(key);
+      },
+      style: TextButton.styleFrom(
+        foregroundColor: Colors.white,
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+      ),
     );
   }
 
