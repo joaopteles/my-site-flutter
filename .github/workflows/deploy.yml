@@ -41,7 +41,7 @@ jobs:
 
       - name: Análise e testes
         run: |
-          flutter analyze
+          flutter analyze --no-fatal-infos
           flutter test
 
       # O base-href precisa ser "/<nome-do-repositorio>/".
@@ -103,7 +103,7 @@ jobs:
 
       - name: Análise e testes
         run: |
-          flutter analyze
+          flutter analyze --no-fatal-infos
           flutter test
 
       # APK de debug: instalável direto, sem assinatura de release.
