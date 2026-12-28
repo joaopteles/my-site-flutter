@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -120,3 +120,12 @@ jobs:
           name: my-site-flutter-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+
+
+      - name: Publicar APK na release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: APK mais recente
+          body: "APK debug do portfólio, gerado automaticamente a cada publicação na main. Baixe o arquivo .apk abaixo e instale no Android (pode ser necessário permitir instalação de fontes desconhecidas)."
+          files: build/app/outputs/flutter-apk/app-debug.apk
