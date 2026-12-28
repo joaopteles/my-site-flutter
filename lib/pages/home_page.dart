@@ -868,8 +868,7 @@ class _HomePageState extends State<HomePage> {
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
       child: Center(
         child: Text(
-          '© ${DateTime.now().year} João Pedro Teles · Feito com Flutter '
-          '(web + Android, mesmo código)',
+          '© ${DateTime.now().year} João Pedro Teles',
           textAlign: TextAlign.center,
           style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
         ),
