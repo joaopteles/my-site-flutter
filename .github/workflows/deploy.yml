@@ -50,7 +50,7 @@ jobs:
       # então funciona tanto em my-site-flutter quanto em my-site.
       - name: Build web
         run: >
-          flutter build web --release
+          flutter build web --release --pwa-strategy=none
           --base-href "/${{ github.event.repository.name }}/"
 
       - name: Configurar Pages
